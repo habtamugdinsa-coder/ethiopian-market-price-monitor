@@ -1,0 +1,31 @@
+=== Create roles, schema and empty database ===
+role ready        : mpm_owner
+role ready        : mpm_analyst
+role ready        : mpm_reviewer
+role ready        : mpm_importer
+database created: ethiopia_market_prices_verify (owner mpm_owner)
+applied           : schema.sql, views.sql, triggers.sql, roles.sql
+
+=== Import the course CSV snapshot ===
+Importing as mpm_importer@127.0.0.1:5433/ethiopia_market_prices_verify
+  market file: C:\Users\hp\Desktop\database project\data\wfp_markets_eth.csv
+  price file : C:\Users\hp\Desktop\database project\data\wfp_food_prices_eth.csv
+Import batch 1 completed
+  markets: read 327, inserted 327, already present 0, rejected 0
+  prices : read 66125, inserted 66125, duplicates skipped 0, rejected 0
+  materialized view refreshed: yes
+
+=== Check counts as the owner ===
+markets=327
+series=119
+commodities=96
+observations=66125
+materialized_rows=66125
+
+=== Group rule on the fresh database ===
+[('2025-07-01', 'Sekota', '50.00'), ('2025-09-01', 'Shewa Robit', '16.25'), ('2025-11-01', 'Sekota', '11.70')]
+rolegroup: analyst can read: mpm_analyst
+
+=== Drop the verification database ===
+DROP DATABASE
+dropped

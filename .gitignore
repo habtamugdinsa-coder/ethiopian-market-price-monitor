@@ -1,0 +1,25 @@
+# Local secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local backups of the database
+backups/*
+!backups/.gitkeep
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+
+# Tooling scratch folder
+.freebuff/
+
+# Root copies of the course files (the tracked copies are in data/)
+wfp_food_prices_eth (2).csv
+wfp_markets_eth (2).csv

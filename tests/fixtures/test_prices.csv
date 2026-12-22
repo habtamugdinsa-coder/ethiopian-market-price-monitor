@@ -1,0 +1,28 @@
+date,admin1,admin2,market,market_id,latitude,longitude,category,commodity,commodity_id,unit,priceflag,pricetype,currency,price,usdprice
+2025-01-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1000,10
+2025-02-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1100,11
+2025-03-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1100,11
+2025-04-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1100,11
+2025-05-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1210,12.1
+2025-06-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1210,12.1
+2025-08-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1331,13.31
+2025-09-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1464.1,14.64
+2025-10-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1464.1,14.64
+2025-11-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1464.1,14.64
+2025-12-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1464.1,14.64
+2025-01-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,2000,20
+2025-02-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,2040,20.4
+2025-03-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,2150,21.5
+2025-04-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1100,11
+2025-05-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1100,11
+2025-06-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1122,11.22
+2025-07-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1200,12
+2025-08-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1140,11.4
+2025-09-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1140,11.4
+2025-10-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1140,11.4
+2025-11-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1320,13.2
+2025-12-15,TestRegion,Zone 2,Market Beta,99002,10.5,38.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,1320,13.2
+2025-01-15,TestRegion,Zone 2,Market Delta,99004,11.5,39.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,500,5
+2025-02-15,TestRegion,Zone 2,Market Delta,99004,11.5,39.5,cereals and tubers,Test Sorghum,9901,100 KG,aggregate,Retail,ETB,510,5.1
+2025-03-15,TestRegion,Zone 2,Market Delta,99004,11.5,39.5,cereals and tubers,Test Sorghum,9901,100 KG,actual,Retail,ETB,540,5.4
+2025-01-15,TestRegion,Zone 1,Market Alpha,99001,10.0,38.0,cereals and tubers,Test Maize,9902,KG,actual,Retail,ETB,50,0.5

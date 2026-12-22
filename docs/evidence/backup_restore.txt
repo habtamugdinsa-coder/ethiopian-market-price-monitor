@@ -1,0 +1,21 @@
+=== Backup ===
+Backup written: backups\ethiopia_market_prices.dump (666817 bytes) from database ethiopia_market_prices
+=== Restore into second database ===
+Restored backups\ethiopia_market_prices.dump into database ethiopia_market_prices_restored
+=== Compare ===
+Table row counts (ethiopia_market_prices vs ethiopia_market_prices_restored):
+  import_batch                2        2
+  import_rejection            0        0
+  market                    327      327
+  commodity                  96       96
+  price_series              119      119
+  price_observation       66125    66125
+  review_case                 2        2
+  review_resolution           1        1
+  resolution_audit            1        1
+All row counts match: yes
+Review history rows: source 1, target 1
+Review history query output identical: yes
+Source review history:
+  audit 1 case 1 group6-reviewer follow_up 2026-12-23 01:31:33.729415+03:00
+RESTORE VERIFIED

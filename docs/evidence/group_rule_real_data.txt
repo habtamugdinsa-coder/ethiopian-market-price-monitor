@@ -1,0 +1,156 @@
+Group rule: CS2030 Section B, Group 6
+Series  : Sorghum (white) (100 KG), Retail, ETB, series_id 46, flag actual
+Markets : Shewa Robit (3070) and Sekota (497)
+Period  : 2025-01-01 to 2025-12-01
+Rule    : one market rises by at least 10 % and the other changes by no more than 2 %,
+          previous calendar month as base, positive prices at both markets in both months
+
+Monthly pairs behind the rule:
+  month       Shewa Robit  Sekota  status         
+  ----------  -----------  ------  ---------------
+  2025-01-01  6050         6250    both present   
+  2025-02-01  6103         6000    both present   
+  2025-03-01  6360         5750    both present   
+  2025-04-01  6360         5750    both present   
+  2025-05-01  6450         5750    both present   
+  2025-06-01  6520         6000    both present   
+  2025-07-01  6600         9000    both present   
+  2025-08-01  5847         7500    both present   
+  2025-09-01  6797         7500    both present   
+  2025-10-01  6397         5750    both present   
+  2025-11-01  6352         6423    both present   
+  2025-12-01  NULL         6000    market1 missing
+
+Result months:
+  current     previous    rising market  prev  price  change %  other market  prev  price  change %
+  ----------  ----------  -------------  ----  -----  --------  ------------  ----  -----  --------
+  2025-07-01  2025-06-01  Sekota         6000  9000   50        Shewa Robit   6520  6600   1.23    
+  2025-09-01  2025-08-01  Shewa Robit    5847  6797   16.25     Sekota        7500  7500   0       
+  2025-11-01  2025-10-01  Sekota         5750  6423   11.70     Shewa Robit   6397  6352   -0.70   
+
+Report 1: Price history - Sekota, actual, 2025:
+  month       flag    price (ETB / 100 KG)  status 
+  ----------  ------  --------------------  -------
+  2025-01-01  actual  6250                  present
+  2025-02-01  actual  6000                  present
+  2025-03-01  actual  5750                  present
+  2025-04-01  actual  5750                  present
+  2025-05-01  actual  5750                  present
+  2025-06-01  actual  6000                  present
+  2025-07-01  actual  9000                  present
+  2025-08-01  actual  7500                  present
+  2025-09-01  actual  7500                  present
+  2025-10-01  actual  5750                  present
+  2025-11-01  actual  6423                  present
+  2025-12-01  actual  6000                  present
+
+Report 2: Market comparison - Shewa Robit minus Sekota, 2025:
+  month       Shewa Robit  Sekota  difference
+  ----------  -----------  ------  ----------
+  2025-01-01  6050         6250    -200      
+  2025-02-01  6103         6000    103       
+  2025-03-01  6360         5750    610       
+  2025-04-01  6360         5750    610       
+  2025-05-01  6450         5750    700       
+  2025-06-01  6520         6000    520       
+  2025-07-01  6600         9000    -2400     
+  2025-08-01  5847         7500    -1653     
+  2025-09-01  6797         7500    -703      
+  2025-10-01  6397         5750    647       
+  2025-11-01  6352         6423    -71       
+  Excluded months: 2025-12-01
+  Matched months : 11
+
+Report 3: Changes to review - Sorghum (white) 100 KG Retail ETB, 2025, threshold 10 %:
+  market       previous    current     prev price  price  change %
+  -----------  ----------  ----------  ----------  -----  --------
+  Gode         2025-05-01  2025-06-01  85          10000  11664.71
+  Gode         2025-04-01  2025-05-01  8500        85     -99     
+  Dolo Ado     2025-10-01  2025-11-01  8000        15000  87.50   
+  Adigrat      2025-05-01  2025-06-01  4940        7500   51.82   
+  Sekota       2025-06-01  2025-07-01  6000        9000   50      
+  Sheraro      2025-08-01  2025-09-01  6300        3490   -44.60  
+  Wukro        2025-08-01  2025-09-01  8500        5004   -41.13  
+  Shire        2025-07-01  2025-08-01  7780        5040   -35.22  
+  Gode         2025-10-01  2025-11-01  12000       16000  33.33   
+  Kebri Dehar  2025-10-01  2025-11-01  12000       16000  33.33   
+  Bati         2025-08-01  2025-09-01  5736        7500   30.75   
+  Adwa         2025-05-01  2025-06-01  4280        5460   27.57   
+  Bati         2025-10-01  2025-11-01  8500        6432   -24.33  
+  Wukro        2025-09-01  2025-10-01  5004        6200   23.90   
+  Sekota       2025-09-01  2025-10-01  7500        5750   -23.33  
+  Ebinat       2025-03-01  2025-04-01  5817        4500   -22.64  
+  Bati         2025-05-01  2025-06-01  7273        8850   21.68   
+  Bati         2025-07-01  2025-08-01  7320        5736   -21.64  
+  Ebinat       2025-06-01  2025-07-01  5407        6527   20.71   
+  Ebinat       2025-04-01  2025-05-01  4500        5400   20      
+  Gode         2025-09-01  2025-10-01  10000       12000  20      
+  Wukro        2025-05-01  2025-06-01  5960        7000   17.45   
+  Bati         2025-06-01  2025-07-01  8850        7320   -17.29  
+  Sekota       2025-07-01  2025-08-01  9000        7500   -16.67  
+  Mekele       2025-06-01  2025-07-01  6700        7793   16.31   
+  Shewa Robit  2025-08-01  2025-09-01  5847        6797   16.25   
+  Sheraro      2025-07-01  2025-08-01  7500        6300   -16     
+  Charati      2025-07-01  2025-08-01  4800        5500   14.58   
+  Ebinat       2025-07-01  2025-08-01  6527        7444   14.05   
+  Bati         2025-09-01  2025-10-01  7500        8500   13.33   
+  Ginnir       2025-10-01  2025-11-01  4000        4500   12.50   
+  Gode         2025-11-01  2025-12-01  16000       18000  12.50   
+  Bati         2025-03-01  2025-04-01  7023        7855   11.85   
+  Sekota       2025-10-01  2025-11-01  5750        6423   11.70   
+  Shewa Robit  2025-07-01  2025-08-01  6600        5847   -11.41  
+  Abi Adi      2025-08-01  2025-09-01  6200        5500   -11.29  
+  Dolo Ado     2025-09-01  2025-10-01  7200        8000   11.11   
+  Ginnir       2025-06-01  2025-07-01  4500        4000   -11.11  
+  Ginnir       2025-11-01  2025-12-01  4500        5000   11.11   
+  Meti         2025-02-01  2025-03-01  4500        5000   11.11   
+  Dolo Ado     2025-11-01  2025-12-01  15000       16500  10      
+  Ginnir       2025-05-01  2025-06-01  5000        4500   -10     
+  Meti         2025-03-01  2025-04-01  5000        5500   10      
+
+Report 4: Market coverage - Amhara, Sorghum (white) 100 KG Retail ETB, actual, 2025:
+  market_id  market         admin2                             months
+  ---------  -------------  ---------------------------------  ------
+  467        Abomsa         N. SHEWA (R3)                      12    
+  10471      Adame          S. WELLO                           0     
+  9868       Addi Arkay     N. GONDER                          0     
+  489        Ajeber         S. WELLO                           0     
+  10522      Amdework       W. HAMRA                           0     
+  482        Baher Dar      Administrative unit not available  0     
+  469        Bati           OROMIYA                            12    
+  6166       Bistima        S. WELLO                           0     
+  3080       Bitchena       E. GOJAM                           0     
+  503        Bure           W. GOJAM                           0     
+  10819      Chilla         W. HAMRA                           0     
+  6536       Dabat          N. GONDER                          0     
+  6537       Dara           N. GONDER                          0     
+  510        Debark         N. GONDER                          0     
+  504        Debre Birhan   N. SHEWA (R3)                      0     
+  502        Debre Markos   E. GOJAM                           0     
+  10470      Degan          OROMIYA                            0     
+  3061       Dejen          E. GOJAM                           0     
+  484        Dessie         S. WELLO                           0     
+  492        Ebinat         S. GONDER                          12    
+  7814       Flakit         N. WELLO                           0     
+  10463      Gela Matebiya  S. GONDER                          0     
+  485        Gonder         N. GONDER                          0     
+  3064       Harbu          S. WELLO                           0     
+  3069       Jiga           W. GOJAM                           0     
+  3065       Kemise         OROMIYA                            0     
+  10820      Keweziba       W. HAMRA                           0     
+  475        Kobo           N. WELLO                           12    
+  3066       Masha          S. WELLO                           0     
+  3067       Mersa          N. WELLO                           0     
+  496        Mota           E. GOJAM                           0     
+  7813       Nefas Mewcha   S. GONDER                          0     
+  10462      Qualisa        S. GONDER                          0     
+  465        Robit          N. WELLO                           0     
+  3068       Segno Gebeya   S. WELLO                           0     
+  497        Sekota         W. HAMRA                           12    
+  3070       Shewa Robit    N. WELLO                           11    
+  6538       Woken          N. GONDER                          0     
+  9867       Zarima         N. GONDER                          0     
+  markets in Amhara: 39, with zero qualifying months: 33
+
+Materialized view check:
+  mv_monthly_series_summary rows 66125, observations 66125
