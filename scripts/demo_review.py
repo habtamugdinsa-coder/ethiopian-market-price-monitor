@@ -24,17 +24,28 @@ from app.console import print_table  # noqa: E402
 
 
 def _observation(conn, market_id: int, month: str):
+    rule = reports.GROUP_RULE
     row = database.fetch_one(
         conn,
         """
         SELECT o.observation_id
         FROM price_observation o
         JOIN price_series s ON s.series_id = o.series_id
-        WHERE s.commodity_id = 135 AND s.unit = '100 KG' AND s.price_type = 'Retail'
-          AND s.currency = 'ETB' AND o.market_id = %(market_id)s
-          AND o.obs_month = %(month)s::date AND o.price_flag = 'actual' AND o.is_test = false
+        WHERE s.commodity_id = %(commodity_id)s AND s.unit = %(unit)s
+          AND s.price_type = %(price_type)s AND s.currency = %(currency)s
+          AND o.market_id = %(market_id)s
+          AND o.obs_month = %(month)s::date AND o.price_flag = %(price_flag)s
+          AND o.is_test = false
         """,
-        {"market_id": market_id, "month": month},
+        {
+            "commodity_id": rule["commodity_id"],
+            "unit": rule["unit"],
+            "price_type": rule["price_type"],
+            "currency": rule["currency"],
+            "price_flag": rule["price_flag"],
+            "market_id": market_id,
+            "month": month,
+        },
     )
     if row is None:
         raise SystemExit(f"observation not found: market {market_id} month {month}")
@@ -46,7 +57,7 @@ def main() -> int:
     owner_cfg = config.owner_config()
     with database.connect(owner_cfg, autocommit=True) as owner:
         series_id = reports.group_series_id(owner)
-        sekota_july = _observation(owner, 497, "2025-07-01")
+        sekota_july = _observation(owner, reports.GROUP_RULE["market2_id"], "2025-07-01")
         gode_may = _observation(owner, 460, "2025-05-01")
 
     with database.connect(reviewer_cfg) as reviewer:

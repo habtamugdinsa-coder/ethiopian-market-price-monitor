@@ -14,11 +14,12 @@
 --    base. Require positive prices at both markets in both months."
 --
 -- How the SQL handles the rule:
---   * monthly_pair keeps one price per market for every month that has a
---     qualifying price at BOTH markets (December 2025 has no Shewa Robit
---     price, so that month cannot be compared);
+--   * monthly_pair keeps one row per month with price1 (market 1) and price2
+--     (market 2); a month with a missing price has NULL at that market
+--     (December 2025 has no Shewa Robit price);
 --   * paired joins each month to the IMMEDIATELY PRECEDING calendar month
---     (month - 1 month) in which both markets have a positive price, so:
+--     (month - 1 month) and keeps the pair only when both markets have a
+--     positive price in both months, so:
 --       - a missing calendar month breaks the chain (no comparison),
 --       - January has no preceding month inside the assigned range,
 --       - both prices in both months must be positive;

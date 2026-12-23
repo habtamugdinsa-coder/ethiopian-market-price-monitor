@@ -74,6 +74,17 @@ def main() -> int:
         print_table(changes["rows"],
                     ["market_name", "prev_month", "current_month", "prev_price", "current_price", "change_pct"],
                     ["market", "previous", "current", "prev price", "price", "change %"])
+        group = changes.get("group_rule")
+        if group:
+            print("\nGroup rule added to Report 3 (Section B, Group 6):")
+            print_table(
+                group["rows"],
+                ["current_month", "previous_month", "rising_market", "rising_previous_price", "rising_price",
+                 "rising_change_pct", "other_market", "other_previous_price", "other_price", "other_change_pct"],
+                ["current", "previous", "rising market", "prev", "price", "change %", "other market",
+                 "prev", "price", "change %"],
+                empty_message="(no rows)",
+            )
         print()
 
         print("Report 4: Market coverage - Amhara, Sorghum (white) 100 KG Retail ETB, actual, 2025:")

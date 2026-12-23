@@ -98,9 +98,22 @@ def build() -> None:
         "<i>actual</i>, January to December 2025, markets Shewa Robit (ID 3070) and Sekota (ID 497). "
         "Data source: World Food Programme (WFP) Price Database for Ethiopia via the Humanitarian "
         "Data Exchange, used under Creative Commons Attribution 3.0 IGO (CC BY 3.0 IGO); all "
-        "derived figures below are our own calculations. Group member contributions and their "
-        "tests are listed in README section 14.", META))
+        "derived figures below are our own calculations. Group members, their database "
+        "contributions and their test evidence are listed in Table 1 and in README section 14.", META))
     story.append(Spacer(1, 4))
+
+    # ---------------- group members ----------------
+    story.append(p("Group members and contributions", H2))
+    story.append(table([
+        ["Member", "Database contribution", "Test evidence"],
+        ["Biniyam", "Schema and integrity: ER diagram, tables, primary keys, foreign keys, constraints (sql/schema.sql), functional dependencies, candidate keys, normalization, decomposition", "tests/test_import.py: test_schema_objects_exist, test_duplicate_source_key_rejected_by_constraint, test_invalid_rows_are_rejected_with_reasons, test_invalid_market_row_is_rejected"],
+        ["Habtamu", "Data import: repeatable CSV loader (scripts/import_data.py), checksums, NULL handling, rejection reasons, idempotent re-import, materialized view refresh, importer role, README (empty-database steps, libraries, datasets, sources)", "tests/test_import.py (all tests): duplicate row, invalid rows, second import preserves observations and review history; docs/evidence/import_run1.txt, import_run2_repeat.txt"],
+        ["Jitu", "Analytical reports and assigned group rule: four reports, Section B Group 6 rule, recursive CTE, EXCEPT, window functions, views and materialized views, relational algebra, bound SQL parameters (sql/reports.sql, sql/views.sql, sql/group_rule.sql, app/reports.py)", "tests/test_reports.py (all tests), tests/test_group_rule.py (all tests: missing month, exactly 10%, exactly 2%, positive prices); docs/evidence/group_rule_real_data.txt; hand-check against the CSV"],
+        ["Sinbona", "Review workflow: review cases, priority queue order, one open case per observation, resolution decisions, audit trigger, atomic transactions (app/review_service.py, sql/triggers.sql), WAL crash protection section", "tests/test_reviews.py (all tests), tests/test_transactions.py (concurrent resolution: one commit and one audit row; forced-failure rollback); docs/evidence/review_workflow_real_data.txt"],
+        ["Firansi", "Database security and operations: analyst, reviewer and importer roles and permissions (sql/roles.sql), credentials, EXPLAIN ANALYZE comparison and indexing, pg_dump and pg_restore, data ethics and technology choice sections", "tests/test_permissions.py (all tests), tests/test_backup_restore.py (all tests); docs/evidence/explain_analyze.txt, docs/evidence/backup_restore.txt"],
+    ], [0.6 * inch, 3.65 * inch, W - 4.25 * inch], font=6.8))
+    story.append(p("Table 1: Group members, database contributions and test evidence.", CAPTION))
+    story.append(Spacer(1, 2))
 
     # ---------------- 1 Introduction ----------------
     story.append(p("1. Introduction", H2))
@@ -116,7 +129,7 @@ def build() -> None:
         "observations. Review actions never change the source prices."))
 
     # ---------------- 2 Database design ----------------
-    story.append(p("2. Database design", H2))
+    story.append(p("2. Database design (Biniyam)", H2))
     story.append(p(
         "The schema (sql/schema.sql) has nine tables. Every table has a primary key, every "
         "relationship is a NOT NULL foreign key with a CHECK or UNIQUE constraint where needed, and "
@@ -174,11 +187,12 @@ def build() -> None:
         "by source IDs, so names do not form alternative keys."))
     story.append(p(
         "<b>Candidate key and closure.</b> Let K = {obs_date, market_id, commodity_id, unit, "
-        "price_type, currency, price_flag}. Starting from K, F1 adds price and usd_price; no other "
-        "dependency can add an attribute of R, so K+ contains the observation attributes and K is "
-        "a superkey. Removing any attribute of K disables F1 and price can no longer be derived, "
-        "so K is minimal and is the only candidate key. <b>Normal form.</b> market_id and "
-        "commodity_id are proper subsets of K, and F2/F3 depend on them, so R violates 2NF."))
+        "price_type, currency, price_flag}. Starting from K, F1 adds price and usd_price, F2 adds "
+        "the market attributes and F3 adds the commodity attributes, so K+ contains every attribute "
+        "of R and K is a superkey. Removing any attribute of K makes F1 unusable, and F2/F3 do not "
+        "determine price, so K is minimal and is the only candidate key. <b>Normal form.</b> "
+        "market_id and commodity_id are proper subsets of K, and F2/F3 depend on them, so R "
+        "violates 2NF."))
     story.append(p(
         "<b>Decomposition and lossless join.</b> R is decomposed into MARKET(market_id, "
         "market_name, admin1, admin2, latitude, longitude), COMMODITY(commodity_id, commodity_name, "
@@ -201,7 +215,7 @@ def build() -> None:
         "docs/design_notes.md, section 2."))
 
     # ---------------- 5 Import ----------------
-    story.append(p("5. Data import and validation", H2))
+    story.append(p("5. Data import and validation (Habtamu)", H2))
     story.append(p(
         "scripts/import_data.py connects as the importer role and processes the two CSV files in "
         "one batch (import_batch): it checks SHA-256 checksums, validates every row (date, IDs, "
@@ -221,12 +235,12 @@ def build() -> None:
         "unchanged (tests/test_import.py)."))
 
     # ---------------- 6 Reports ----------------
-    story.append(p("6. Analytical reports", H2))
+    story.append(p("6. Analytical reports (Jitu)", H2))
     story.append(table([
         ["Report", "Output and SQL technique"],
         ["1 Price history", "Every calendar month in the selected range for one market and series, generated by a recursive CTE; LEFT JOIN to monthly prices; a missing price is NULL with status 'missing'; one row per selected flag."],
-        ["2 Market comparison", "Months with prices at both markets (INNER JOIN); difference = first - second; excluded months from the calendar MINUS matched months using EXCEPT; matched count by aggregate. On the group series: 11 matched months, December 2025 excluded (Shewa Robit missing)."],
-        ["3 Changes to review", "Window function LAG over each market ordered by month; only consecutive calendar months are compared (prev_month = month - 1 month), so a missing month breaks the chain; a large change is an absolute percentage change of at least 10% (default, configurable). Summary of markets by GROUP BY ... HAVING."],
+        [        "2 Market comparison", "Months with prices at both markets (INNER JOIN); difference = first - second; excluded months from the calendar MINUS matched months using EXCEPT; matched count with a scalar subquery. On the group series: 11 matched months, December 2025 excluded (Shewa Robit missing)."],
+        [        "3 Changes to review", "Window function LAG over each market ordered by month; only consecutive calendar months are compared (prev_month = month - 1 month), so a missing month breaks the chain; a large change is an absolute percentage change of at least 10% (default, configurable). Summary of markets by GROUP BY ... HAVING. The assigned Section B, Group 6 rule is included in this report for the group series."],
         ["4 Market coverage", "Each market in the selected admin1 area and each selected flag: COUNT(DISTINCT obs_month) of qualifying prices; LEFT JOIN keeps markets with zero months. Amhara, group series, actual, 2025: 39 markets, 33 with zero months, 5 with 12 months, Shewa Robit with 11."],
     ], [1.0 * inch, W - 1.0 * inch]))
     story.append(Spacer(1, 3))
@@ -242,7 +256,7 @@ def build() -> None:
         "parameters; no SQL is built by concatenating input."))
 
     # ---------------- 7 Group rule ----------------
-    story.append(p("7. Assigned group rule (Section B, Group 6)", H2))
+    story.append(p("7. Assigned group rule (Section B, Group 6) (Jitu)", H2))
     story.append(p(
         "Rule: find a month in which the price at one market rises by at least 10% and the price "
         "at the other market changes by no more than 2% in either direction; use each market's "
@@ -272,7 +286,7 @@ def build() -> None:
         "docs/evidence/cli_demo.txt."))
 
     # ---------------- 8 Review workflow ----------------
-    story.append(p("8. Review workflow and audit trigger", H2))
+    story.append(p("8. Review workflow and audit trigger (Sinbona)", H2))
     story.append(p(
         "A reviewer opens a case on a source observation with a reason and priority normal or "
         "high. The service checks for an existing open case for that observation and returns it "
@@ -293,7 +307,7 @@ def build() -> None:
         "2025 observation (85 ETB after 8500 ETB) and remains open in the queue."))
 
     # ---------------- 9 Transactions ----------------
-    story.append(p("9. Transaction and concurrency handling", H2))
+    story.append(p("9. Transaction and concurrency handling (Sinbona)", H2))
     story.append(p(
         "Resolution uses READ COMMITTED (PostgreSQL default) with explicit locks, because the "
         "conflict concerns a single case row: the application takes a transaction-scoped advisory "
@@ -312,7 +326,7 @@ def build() -> None:
         "audit row and the case stays open."))
 
     # ---------------- 10 Security ----------------
-    story.append(p("10. Security and access control", H2))
+    story.append(p("10. Security and access control (Firansi)", H2))
     story.append(table([
         ["Role", "Privileges", "Negative checks (tests/test_permissions.py)"],
         ["mpm_analyst", "SELECT on all tables, views and the materialized view only",
@@ -330,7 +344,7 @@ def build() -> None:
         "market and refreshes the view) and the denials above."))
 
     # ---------------- 11 Performance ----------------
-    story.append(p("11. Performance comparison (EXPLAIN ANALYZE)", H2))
+    story.append(p("11. Performance comparison - EXPLAIN ANALYZE (Firansi)", H2))
     story.append(p(
         "Report 2 (market comparison) was executed twice with identical data and parameters "
         "(series_id 46, markets 3070 and 497, January to December 2025, actual), before and after "
@@ -351,16 +365,16 @@ def build() -> None:
         "Index: CREATE INDEX idx_obs_series_flag_market_month ON price_observation (series_id, "
         "price_flag, market_id, obs_month) INCLUDE (price). The equality columns come first, then "
         "the month column used by the join condition, and price is included so the scan is "
-        "index-only. Before the index, the only index involving price_observation is the unique "
-        "source-key index whose leading column is obs_date, which the report does not filter, so "
-        "it cannot help; with 66,125 rows (about 629 pages) and few expected matches, the planner "
+        "index-only. Before the index, the usable indexes are the primary key on observation_id and the "
+        "unique source-key index whose leading column is obs_date, which the report does not filter, "
+        "so neither index can serve the query; with 66,125 rows (about 629 pages) and few expected matches, the planner "
         "keeps a sequential scan. After the index, both sides of the join use index-only scans "
         "whose output is already sorted, so the sort nodes disappear and the merge join runs on "
         "sorted input; cost drops from 1786 per scan to 0.42. Both executions returned the same 11 "
         "rows. The index is created by the performance script and is not required by schema.sql."))
 
     # ---------------- 12 Backup ----------------
-    story.append(p("12. Backup and recovery", H2))
+    story.append(p("12. Backup and recovery (backup: Firansi; WAL: Sinbona)", H2))
     story.append(p(
         "python scripts/backup.py ran pg_dump --format=custom --no-owner and wrote a 666,817-byte "
         "dump of the populated database. python scripts/restore.py created a second database "
@@ -381,7 +395,7 @@ def build() -> None:
         "its audit row."))
 
     # ---------------- 13 Ethics ----------------
-    story.append(p("13. Data ethics", H2))
+    story.append(p("13. Data ethics (Firansi)", H2))
     story.append(p(
         "<b>Coverage limitation.</b> The market file lists 327 markets but the snapshot has prices "
         "for only 129 of them; for the assigned series in Amhara, only 6 of 39 markets have any "
@@ -402,7 +416,7 @@ def build() -> None:
         "import_batch, so test and source data can always be told apart."))
 
     # ---------------- 14 Technology ----------------
-    story.append(p("14. Technology choice: JSONB for import metadata", H2))
+    story.append(p("14. Technology choice: JSONB for import metadata (Firansi)", H2))
     story.append(p(
         "Rejected CSV rows are stored in import_rejection.raw_row as JSONB together with the file, "
         "line number and reason; batch metadata (file names, SHA-256, counts, status) is stored in "
@@ -429,7 +443,7 @@ def build() -> None:
         ["Role permissions with separate connections", "passed (tests/test_permissions.py)", "pytest output"],
         ["EXPLAIN ANALYZE before/after index, identical 11 rows", "17.629 ms -> 0.421 ms", "docs/evidence/explain_analyze.txt"],
         ["Backup, restore into second database, row counts and review history", "RESTORE VERIFIED", "docs/evidence/backup_restore.txt"],
-        ["Full pytest run", "46 passed in 28.51 s", "docs/evidence/pytest_results.txt"],
+        ["Full pytest run", "46 passed in 48.57 s", "docs/evidence/pytest_results.txt"],
     ], [2.85 * inch, 1.55 * inch, W - 4.4 * inch], font=7.0))
     story.append(Spacer(1, 3))
     story.append(p(

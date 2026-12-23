@@ -9,8 +9,6 @@ Database rules enforced here and in PostgreSQL:
 """
 from __future__ import annotations
 
-from datetime import date
-
 import psycopg
 
 from . import validators
@@ -38,10 +36,6 @@ def all_cases(conn) -> list[dict]:
     return fetch_all(conn, "SELECT * FROM v_review_case_status ORDER BY opened_at, case_id")
 
 
-def open_cases(conn) -> list[dict]:
-    return fetch_all(conn, "SELECT * FROM v_review_case_status WHERE status = 'open' ORDER BY opened_at, case_id")
-
-
 def history(conn) -> list[dict]:
     """Complete audit history of resolutions, oldest first."""
     return fetch_all(conn, "SELECT * FROM v_review_history ORDER BY audit_id")
@@ -52,25 +46,6 @@ def case_status_for_observation(conn, observation_id: int) -> list[dict]:
         conn,
         "SELECT * FROM v_review_case_status WHERE observation_id = %(observation_id)s ORDER BY opened_at, case_id",
         {"observation_id": observation_id},
-    )
-
-
-def find_observation(conn, *, series_id: int, market_id: int, obs_month: date, price_flag: str) -> dict | None:
-    """Locate the source observation behind a report row."""
-    return fetch_one(
-        conn,
-        """
-        SELECT observation_id, obs_date, obs_month, market_id, market_name,
-               commodity_name, unit, price_type, currency, price_flag, price
-        FROM v_observation_detail
-        WHERE series_id = %(series_id)s
-          AND market_id = %(market_id)s
-          AND obs_month = %(obs_month)s::date
-          AND price_flag = %(price_flag)s
-        ORDER BY obs_date
-        LIMIT 1
-        """,
-        {"series_id": series_id, "market_id": market_id, "obs_month": obs_month, "price_flag": price_flag},
     )
 
 

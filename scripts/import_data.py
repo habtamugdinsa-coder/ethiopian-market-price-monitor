@@ -276,8 +276,8 @@ def import_files(conn, market_path, price_path, *, is_test: bool = False, verbos
                         raise Rejected(f"market_id {clean['market_id']} is not in the market file or table")
 
                     # commodity: insert the first time, otherwise it must match exactly
-                    currency_id = clean["commodity_id"]
-                    known = commodities.get(currency_id)
+                    commodity_id = clean["commodity_id"]
+                    known = commodities.get(commodity_id)
                     if known is None:
                         known = fetch_one(
                             conn,
@@ -286,20 +286,20 @@ def import_files(conn, market_path, price_path, *, is_test: bool = False, verbos
                             VALUES (%(commodity_id)s, %(commodity_name)s, %(category)s)
                             RETURNING commodity_id, commodity_name, category
                             """,
-                            {"commodity_id": currency_id, "commodity_name": clean["commodity_name"],
+                            {"commodity_id": commodity_id, "commodity_name": clean["commodity_name"],
                              "category": clean["category"]},
                         )
-                        commodities[currency_id] = known
+                        commodities[commodity_id] = known
                     elif (known["commodity_name"] != clean["commodity_name"]
                           or known["category"] != clean["category"]):
                         raise Rejected(
-                            f"commodity_id {currency_id} is '{known['commodity_name']}' ({known['category']}) "
+                            f"commodity_id {commodity_id} is '{known['commodity_name']}' ({known['category']}) "
                             f"in the database but the file row has '{clean['commodity_name']}' "
                             f"({clean['category']})"
                         )
 
                     # series: one per (commodity, unit, price type, currency)
-                    series_key = (currency_id, clean["unit"], clean["price_type"], clean["currency"])
+                    series_key = (commodity_id, clean["unit"], clean["price_type"], clean["currency"])
                     series_id = series_map.get(series_key)
                     if series_id is None:
                         series_row = fetch_one(
@@ -310,7 +310,7 @@ def import_files(conn, market_path, price_path, *, is_test: bool = False, verbos
                             ON CONFLICT (commodity_id, unit, price_type, currency) DO NOTHING
                             RETURNING series_id
                             """,
-                            {"commodity_id": currency_id, "unit": clean["unit"],
+                            {"commodity_id": commodity_id, "unit": clean["unit"],
                              "price_type": clean["price_type"], "currency": clean["currency"]},
                         )
                         if series_row is None:
@@ -321,7 +321,7 @@ def import_files(conn, market_path, price_path, *, is_test: bool = False, verbos
                                 WHERE commodity_id = %(commodity_id)s AND unit = %(unit)s
                                   AND price_type = %(price_type)s AND currency = %(currency)s
                                 """,
-                                {"commodity_id": currency_id, "unit": clean["unit"],
+                                {"commodity_id": commodity_id, "unit": clean["unit"],
                                  "price_type": clean["price_type"], "currency": clean["currency"]},
                             )
                         series_id = series_row["series_id"]

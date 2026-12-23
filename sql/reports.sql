@@ -104,17 +104,19 @@ ORDER BY month;
 -- Report 2c : number of matched months (scalar subquery around the join).
 -- ----------------------------------------------------------------------------
 -- name: report_market_comparison_count
-SELECT count(*) AS matched_months
-FROM v_report_price p1
-INNER JOIN v_report_price p2
-        ON p2.series_id = p1.series_id
-       AND p2.price_flag = p1.price_flag
-       AND p2.obs_month = p1.obs_month
-       AND p2.market_id = %(market2_id)s
-WHERE p1.series_id = %(series_id)s
-  AND p1.price_flag = %(price_flag)s
-  AND p1.market_id = %(market1_id)s
-  AND p1.obs_month BETWEEN %(start_month)s::date AND %(end_month)s::date;
+SELECT (
+    SELECT count(*)
+    FROM v_report_price p1
+    INNER JOIN v_report_price p2
+            ON p2.series_id = p1.series_id
+           AND p2.price_flag = p1.price_flag
+           AND p2.obs_month = p1.obs_month
+           AND p2.market_id = %(market2_id)s
+    WHERE p1.series_id = %(series_id)s
+      AND p1.price_flag = %(price_flag)s
+      AND p1.market_id = %(market1_id)s
+      AND p1.obs_month BETWEEN %(start_month)s::date AND %(end_month)s::date
+) AS matched_months;
 
 -- ----------------------------------------------------------------------------
 -- Report 3 : Changes to review

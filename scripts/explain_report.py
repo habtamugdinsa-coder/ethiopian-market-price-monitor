@@ -17,7 +17,7 @@ from app import config, database, reports  # noqa: E402
 
 INDEX_NAME = "idx_obs_series_flag_market_month"
 INDEX_DDL = (
-    f"CREATE INDEX {INDEX_NAME} ON price_observation "
+    "CREATE INDEX " + INDEX_NAME + " ON price_observation "
     "(series_id, price_flag, market_id, obs_month) INCLUDE (price)"
 )
 EVIDENCE = ROOT / "docs" / "evidence" / "explain_analyze.txt"

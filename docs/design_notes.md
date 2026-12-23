@@ -91,18 +91,18 @@ and `commodity_name` are attributes determined by the ID, not alternative identi
 
 `K = {obs_date, market_id, commodity_id, unit, price_type, currency, price_flag}`
 
-Compute the attribute closure `K+` with F1:
+Compute the attribute closure `K+`:
 
 - start: `K+ = K`
 - F1 applies because its left side is inside `K+`; add `price, usd_price`
-- `K+ = {obs_date, market_id, commodity_id, unit, price_type, currency, price_flag, price, usd_price}`
-- no further dependency applies to `K+` (F2 and F3 need `market_id`/`commodity_id` alone, which are
-  in `K+`, but their right sides are outside `R` in this reduced projection). `K+` contains all
-  attributes of `R` once `R` is projected on the observation attributes, so `K` is a superkey.
+- F2 applies because `market_id` is in `K+`; add `market_name, admin1, admin2, latitude, longitude`
+- F3 applies because `commodity_id` is in `K+`; add `commodity_name, category`
+- `K+` now contains every attribute of `R`, so `K` is a superkey.
 
-Minimality: removing `obs_date` (or `market_id`, `commodity_id`, `unit`, `price_type`, `currency`,
-`price_flag`) makes F1 unusable and `price` can no longer be derived. So no proper subset of `K` is
-a key, and `K` is a candidate key. It is the only candidate key of `R`.
+Minimality: removing any attribute of `K` (for example `obs_date` or `price_flag`) makes the left
+side of F1 incomplete, and `price` cannot be derived from F2 or F3 because they do not determine
+`price`. So no proper subset of `K` is a key, and `K` is a candidate key. F2 and F3 do not give
+candidate keys because neither determines `price`; therefore `K` is the only candidate key of `R`.
 
 ### 2.3 Normal form of `R`
 
@@ -225,7 +225,7 @@ price, so August is not compared with June even though June -> August would sati
 | Report | SQL features demonstrated | Module / SQL |
 |---|---|---|
 | 1 Price history | Recursive CTE (calendar months), LEFT JOIN, CROSS JOIN, missing = NULL | `report_price_history` |
-| 2 Market comparison | INNER JOIN, set operation EXCEPT, subquery/scalar aggregate | `report_market_comparison`, `_excluded`, `_count` |
+| 2 Market comparison | INNER JOIN, set operation EXCEPT, scalar subquery (matched month count) | `report_market_comparison`, `_excluded`, `_count` |
 | 3 Changes to review + group rule | Window function LAG, consecutive-month condition, GROUP BY ... HAVING | `report_changes_to_review`, `_markets`; `group_rule_b6` |
 | 4 Market coverage | LEFT JOIN keeping zero-month markets, COUNT(DISTINCT ...), per-flag rows | `report_market_coverage` |
 | Traceability | Joins back to source observations and review status | `observations_for_month`, `v_observation_detail` |
@@ -274,8 +274,9 @@ Shewa Robit has 11 months (December missing). Evidence: `docs/evidence/group_rul
 ## 6. Review workflow, audit trigger, transactions and concurrency
 
 - `review_case`: one open case per observation is enforced by the partial unique index
-  `uq_review_case_one_open`. `review_service.open_case()` checks for an existing open case first
-  and returns it (`created = False`) instead of creating a duplicate.
+  `uq_review_case_one_open`. `review_service.open_case()` takes a transaction-scoped advisory
+  lock on the observation (`pg_advisory_xact_lock(1, observation_id)`), checks for an existing
+  open case first and returns it (`created = False`) instead of creating a duplicate.
 - `review_service.resolve_case()` runs in one transaction:
   1. `pg_advisory_xact_lock(2, case_id)` serializes two resolutions of the same case (the reviewer
      role has no `UPDATE` privilege on `review_case`, so an advisory lock is used rather than
@@ -352,10 +353,10 @@ columns of the report (`series_id`, `price_flag`, `market_id`) and ends with the
 for the comparison; `INCLUDE (price)` makes the scan index-only because Report 2 reads only
 `obs_month` and `price`.
 
-Why the planner keeps a sequential scan before the index: the only existing index that touches
-`price_observation` is the unique constraint index on `(obs_date, market_id, series_id,
-price_flag, is_test)`. Its leading column is `obs_date`, which the report does not filter, so it
-cannot be used here. The table has only 66,125 rows (about 629 pages); scanning it costs few
+Why the planner keeps a sequential scan before the index: the indexes on `price_observation`
+before the change are the primary key on `observation_id` and the unique constraint index on
+`(obs_date, market_id, series_id, price_flag, is_test)`. The leading column of the unique index is
+`obs_date`, which the report does not filter, so neither index can serve this query. The table has only 66,125 rows (about 629 pages); scanning it costs few
 buffers and the planner estimates few matching rows (28 and 1) from the view statistics. Without a
 usable index, a sequential scan is the cheapest access path. After the index exists, the same
 predicates match the index prefix and the planner chooses an index-only scan with an estimated
@@ -381,8 +382,8 @@ python scripts/compare_databases.py --source ethiopia_market_prices --target eth
 
 `pg_dump --format=custom --no-owner` wrote a 666,817-byte dump of the populated database.
 `pg_restore --no-owner --exit-on-error` restored it into a new database. The comparison showed
-identical row counts for every table (import_batch 2, market 327, commodity 96, price_series 119,
-price_observation 66,125, review_case 2, review_resolution 1, resolution_audit 1) and identical
+identical row counts for every table (import_batch 2, import_rejection 0, market 327, commodity 96,
+price_series 119, price_observation 66,125, review_case 2, review_resolution 1, resolution_audit 1) and identical
 review history output (`audit 1, case 1, group6-reviewer, follow_up, ...`): `RESTORE VERIFIED`.
 The automated test `tests/test_backup_restore.py` repeats this comparison and also runs the group
 rule on the restored database.

@@ -1,8 +1,6 @@
 """Reviewer command-line menu: queue, open case, resolve case, history."""
 from __future__ import annotations
 
-from datetime import date
-
 from . import reports, review_service, validators
 from .console import print_table, prompt, prompt_choice
 

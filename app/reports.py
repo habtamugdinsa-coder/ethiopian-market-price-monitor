@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from .database import fetch_all, fetch_one, run_query
+from .database import QUERIES, fetch_all, fetch_one, run_query
 
 # Reporting period assigned to every group (assignment page 2).
 REPORT_START = date(2025, 1, 1)
@@ -49,7 +49,7 @@ def list_series(conn) -> list[dict]:
 
 
 def find_series(conn, commodity_id: int, unit: str, price_type: str, currency: str) -> dict | None:
-    return fetch_one(conn, run_query_sql("find_series"), {
+    return fetch_one(conn, QUERIES["find_series"], {
         "commodity_id": commodity_id,
         "unit": unit,
         "price_type": price_type,
@@ -58,7 +58,7 @@ def find_series(conn, commodity_id: int, unit: str, price_type: str, currency: s
 
 
 def find_market(conn, market_name: str) -> dict | None:
-    return fetch_one(conn, run_query_sql("find_market"), {"market_name": market_name})
+    return fetch_one(conn, QUERIES["find_market"], {"market_name": market_name})
 
 
 def list_admin1(conn) -> list[dict]:
@@ -115,7 +115,7 @@ def market_comparison(conn, *, series_id: int, market1_id: int, market2_id: int,
     }
     matched = run_query(conn, "report_market_comparison", params)
     excluded = run_query(conn, "report_market_comparison_excluded", params)
-    count_row = fetch_one(conn, run_query_sql("report_market_comparison_count"), params)
+    count_row = fetch_one(conn, QUERIES["report_market_comparison_count"], params)
     return {
         "matched": matched,
         "excluded_months": [row["month"] for row in excluded],
@@ -142,7 +142,16 @@ def changes_to_review(conn, *, series_id: int, price_flag: str, start_month: dat
     }
     rows = run_query(conn, "report_changes_to_review", params)
     markets = run_query(conn, "report_changes_to_review_markets", params)
-    return {"rows": rows, "markets": markets, "threshold_pct": threshold_pct}
+    result: dict[str, Any] = {"rows": rows, "markets": markets, "threshold_pct": threshold_pct,
+                              "group_rule": None}
+    # The assigned Section B, Group 6 rule is added to Report 3 for the group series.
+    group_series = find_series(conn, GROUP_RULE["commodity_id"], GROUP_RULE["unit"],
+                               GROUP_RULE["price_type"], GROUP_RULE["currency"])
+    if (price_flag == GROUP_RULE["price_flag"] and group_series is not None
+            and series_id == group_series["series_id"]):
+        result["group_rule"] = group_rule(conn, start_month=start_month, end_month=end_month,
+                                          series_id=series_id)
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -200,9 +209,3 @@ def observations_for_month(conn, *, series_id: int, market_id: int, obs_month: d
         "obs_month": obs_month,
         "price_flags": price_flags,
     })
-
-
-def run_query_sql(name: str) -> str:
-    """Return the SQL text of a named query (used with fetch_one)."""
-    from .database import QUERIES
-    return QUERIES[name]

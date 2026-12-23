@@ -108,6 +108,13 @@ Report 3: Changes to review - Sorghum (white) 100 KG Retail ETB, 2025, threshold
   Ginnir       2025-05-01  2025-06-01  5000        4500   -10     
   Meti         2025-03-01  2025-04-01  5000        5500   10      
 
+Group rule added to Report 3 (Section B, Group 6):
+  current     previous    rising market  prev  price  change %  other market  prev  price  change %
+  ----------  ----------  -------------  ----  -----  --------  ------------  ----  -----  --------
+  2025-07-01  2025-06-01  Sekota         6000  9000   50        Shewa Robit   6520  6600   1.23    
+  2025-09-01  2025-08-01  Shewa Robit    5847  6797   16.25     Sekota        7500  7500   0       
+  2025-11-01  2025-10-01  Sekota         5750  6423   11.70     Shewa Robit   6397  6352   -0.70   
+
 Report 4: Market coverage - Amhara, Sorghum (white) 100 KG Retail ETB, actual, 2025:
   market_id  market         admin2                             months
   ---------  -------------  ---------------------------------  ------

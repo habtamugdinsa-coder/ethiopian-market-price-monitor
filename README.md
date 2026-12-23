@@ -73,7 +73,8 @@ months.*
 │   ├── explain_report.py  EXPLAIN ANALYZE before and after the index
 │   ├── demo_group_rule.py run the group rule and reports on the real data
 │   ├── demo_review.py     reviewer demo on the real data
-│   └── make_er_diagram.py draws docs/er_diagram.png
+│   ├── make_er_diagram.py draws docs/er_diagram.png
+│   └── build_report.py    builds docs/project_report.pdf (development only)
 ├── tests/
 │   ├── conftest.py        test database setup and fixtures
 │   ├── fixtures/          synthetic test CSV files (is_test = true)
@@ -204,7 +205,7 @@ synthetic fixture data in `tests/fixtures/` with `is_test = true`. They never mo
 database, except: a read-only group-rule check on the real data (skipped when the project database
 is empty) and the backup/restore test (pg_dump of the project database restored into
 `ethiopia_market_prices_restore_test`, dropped afterwards; skipped when the project database is
-empty or `pg_dump`/`pg_restore` are unavailable). Result of the last run: **46 passed** in 28.51 s
+empty or `pg_dump`/`pg_restore` are unavailable). Result of the last run: **46 passed** in 48.57 s
 (see `docs/evidence/pytest_results.txt`).
 
 ## 11. Database roles
@@ -251,17 +252,16 @@ December 2025 cannot be compared because Shewa Robit has no qualifying price. Ed
 
 ## 14. Group members' contributions
 
-Fill in the names before submission. The suggested mapping uses the database contributions and
-their test evidence:
+Section B, Group 6 has five members. Each member owns one database contribution and its test
+evidence:
 
 | Group member | Database contribution | Test evidence |
 |---|---|---|
-| _(name 1)_ | Schema design and constraints (`sql/schema.sql`), normalization proof | `tests/test_import.py::test_schema_objects_exist`, `test_duplicate_source_key_rejected_by_constraint` |
-| _(name 2)_ | Import, validation and rejections (`scripts/import_data.py`), materialized view refresh | `tests/test_import.py` (all tests) |
-| _(name 3)_ | Analytical reports and views (`sql/reports.sql`, `sql/views.sql`, `app/reports.py`) | `tests/test_reports.py` (all tests) |
-| _(name 4)_ | Group rule Section B Group 6 (`sql/group_rule.sql`) | `tests/test_group_rule.py` (all tests) |
-| _(name 5)_ | Review workflow, audit trigger, transactions (`app/review_service.py`, `sql/triggers.sql`) | `tests/test_reviews.py`, `tests/test_transactions.py` |
-| _(name 6)_ | Roles, permissions, backup/restore, performance comparison (`sql/roles.sql`, scripts) | `tests/test_permissions.py`, `tests/test_backup_restore.py`, `docs/evidence/explain_analyze.txt` |
+| Biniyam | Database schema and integrity: ER diagram (`docs/er_diagram.png`), tables, primary keys, foreign keys and constraints (`sql/schema.sql`), functional dependencies, candidate keys, normalization and decomposition verification (`docs/design_notes.md`). | `tests/test_import.py::test_schema_objects_exist`, `test_duplicate_source_key_rejected_by_constraint`, `test_invalid_rows_are_rejected_with_reasons` (invalid prices, unknown market), `test_invalid_market_row_is_rejected` |
+| Habtamu | Data import: repeatable CSV loader (`scripts/import_data.py`), checksum verification, NULL handling, loaded and rejected counts, rejection reasons, idempotent re-import, materialized view refresh, importer role. Runs the project from an empty database and maintains the README (libraries, datasets, sources). | `tests/test_import.py` (all tests), including `test_duplicate_row_in_same_file_is_skipped`, `test_invalid_rows_are_rejected_with_reasons`, `test_second_import_preserves_observations_and_review_history`; `docs/evidence/import_run1.txt`, `import_run2_repeat.txt` |
+| Jitu | Analytical reports and assigned group rule: four reports, Section B Group 6 Sorghum rule, recursive CTE, EXCEPT, window functions, views and materialized views, relational algebra, bound SQL parameters (`sql/reports.sql`, `sql/views.sql`, `sql/group_rule.sql`, `app/reports.py`). | `tests/test_reports.py` (all tests), `tests/test_group_rule.py` (all tests: missing month, exactly 10%, exactly 2%, positive prices); `docs/evidence/group_rule_real_data.txt`, hand-check against the original CSV data |
+| Sinbona | Review workflow: review cases, priority queue order, one open case per observation, resolution decisions, audit trigger, atomic transactions (`app/review_service.py`, `sql/triggers.sql`), WAL crash protection section. | `tests/test_reviews.py` (all tests), `tests/test_transactions.py` (concurrent resolution: one commit and one audit row; forced-failure rollback); `docs/evidence/review_workflow_real_data.txt` |
+| Firansi | Database security and operations: analyst, reviewer and importer roles and permissions (`sql/roles.sql`), credentials management, EXPLAIN ANALYZE performance comparison and indexing, `pg_dump` / `pg_restore`, data ethics and technology choice sections. | `tests/test_permissions.py` (all tests), `tests/test_backup_restore.py` (all tests); `docs/evidence/explain_analyze.txt`, `docs/evidence/backup_restore.txt` |
 
 ## 15. Data source and WFP attribution
 

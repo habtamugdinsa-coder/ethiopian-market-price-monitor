@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 
 from . import reports, validators
-from .console import print_table, prompt, prompt_choice
+from .console import print_table, prompt
 from .review_service import all_cases
 
 FLAG_CHOICES = {"1": "actual", "2": "aggregate", "3": "actual,aggregate"}
@@ -182,6 +182,17 @@ def _changes_to_review(conn) -> None:
     print("  Markets with at least one large change (GROUP BY ... HAVING):")
     print_table(result["markets"], ["market_name", "large_change_count"], ["market", "large changes"],
                 empty_message="(none)")
+    group = result.get("group_rule")
+    if group:
+        rule = reports.GROUP_RULE
+        print("\n  Group rule added to Report 3 (Section B, Group 6: "
+              f"{rule['market1_name']} vs {rule['market2_name']}, flag {rule['price_flag']}):")
+        print_table(group["rows"],
+                    ["current_month", "previous_month", "rising_market", "rising_previous_price",
+                     "rising_price", "rising_change_pct", "other_market", "other_price", "other_change_pct"],
+                    ["current month", "previous month", "rising market", "prev price", "price", "change %",
+                     "other market", "other price", "change %"],
+                    empty_message="(no month satisfies the group rule)")
 
 
 # ---------------------------------------------------------------------------

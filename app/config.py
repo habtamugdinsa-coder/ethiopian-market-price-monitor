@@ -83,12 +83,6 @@ def admin_config(dbname: str = "postgres") -> ConnConfig:
     return _conn(dbname, "PG_ADMIN_USER", "PG_ADMIN_PASSWORD")
 
 
-def test_config() -> ConnConfig:
-    """Owner connection to the separate test database."""
-    db = os.environ.get("DB_TEST_NAME", "ethiopia_market_prices_test")
-    return _conn(db, "DB_OWNER_USER", "DB_OWNER_PASSWORD")
-
-
 def test_db_name() -> str:
     return os.environ.get("DB_TEST_NAME", "ethiopia_market_prices_test")
 
