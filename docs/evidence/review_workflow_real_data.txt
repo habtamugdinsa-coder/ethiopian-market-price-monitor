@@ -1,0 +1,16 @@
+Connected as mpm_reviewer
+Case 1: opened on observation 51968
+Duplicate filing: created=False, returned case 1
+Resolved case 1: decision follow_up
+Audit row 1: case 1, reviewer group6-reviewer, decision follow_up, resolved_at 2026-12-23 01:31:33.729415+03:00, db_user mpm_reviewer
+Case 2: opened on Gode May 2025
+
+Review queue:
+  #  case  market  month       price  priority  opened by      
+  -  ----  ------  ----------  -----  --------  ---------------
+  1  2     Gode    2025-05-01  85     high      group6-reviewer
+
+Review history:
+  audit  case  reviewer         decision   resolved           
+  -----  ----  ---------------  ---------  -------------------
+  1      1     group6-reviewer  follow_up  2026-12-23 01:31:33
