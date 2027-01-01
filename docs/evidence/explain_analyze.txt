@@ -1,0 +1,89 @@
+Performance comparison: Report 2 (Market comparison)
+Server     : PostgreSQL 17.4 on x86_64-windows, compiled by msvc-19.42.34436, 64-bit
+Table      : price_observation, 66125 rows
+Query      : report_market_comparison (sql/reports.sql)
+Parameters : {'series_id': 46, 'market1_id': 3070, 'market2_id': 497, 'start_month': datetime.date(2025, 1, 1), 'end_month': datetime.date(2025, 12, 1), 'price_flag': 'actual'}
+
+==============================================================================
+BEFORE index (only primary key / unique constraint indexes exist)
+==============================================================================
+Merge Join  (cost=3903.68..3904.69 rows=1 width=100) (actual time=17.292..17.344 rows=11 loops=1)
+  Merge Cond: (price_observation.obs_month = price_observation_1.obs_month)
+  Buffers: shared hit=1258
+  ->  GroupAggregate  (cost=1786.86..1787.48 rows=27 width=59) (actual time=9.624..9.680 rows=50 loops=1)
+        Group Key: price_observation.obs_month
+        Buffers: shared hit=629
+        ->  Sort  (cost=1786.86..1786.93 rows=28 width=24) (actual time=9.588..9.592 rows=51 loops=1)
+              Sort Key: price_observation.obs_month
+              Sort Method: quicksort  Memory: 27kB
+              Buffers: shared hit=629
+              ->  Seq Scan on price_observation  (cost=0.00..1786.19 rows=28 width=24) (actual time=2.069..9.506 rows=59 loops=1)
+                    Filter: ((series_id = '46'::smallint) AND (price_flag = 'actual'::text) AND (market_id = '497'::smallint))
+                    Rows Removed by Filter: 66066
+                    Buffers: shared hit=629
+  ->  Materialize  (cost=2116.82..2116.86 rows=1 width=47) (actual time=7.617..7.646 rows=11 loops=1)
+        Buffers: shared hit=629
+        ->  GroupAggregate  (cost=2116.82..2116.85 rows=1 width=59) (actual time=7.602..7.615 rows=11 loops=1)
+              Group Key: price_observation_1.obs_month
+              Buffers: shared hit=629
+              ->  Sort  (cost=2116.82..2116.83 rows=1 width=24) (actual time=7.589..7.591 rows=11 loops=1)
+                    Sort Key: price_observation_1.obs_month
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=629
+                    ->  Seq Scan on price_observation price_observation_1  (cost=0.00..2116.81 rows=1 width=24) (actual time=5.242..7.571 rows=11 loops=1)
+                          Filter: ((obs_month >= '2025-01-01'::date) AND (obs_month <= '2025-12-01'::date) AND (series_id = '46'::smallint) AND (price_flag = 'actual'::text) AND (market_id = '3070'::smallint))
+                          Rows Removed by Filter: 66114
+                          Buffers: shared hit=629
+Planning:
+  Buffers: shared hit=76
+Planning Time: 0.918 ms
+Execution Time: 17.629 ms
+Rows returned: 11
+
+==============================================================================
+INDEX CREATED
+==============================================================================
+CREATE INDEX idx_obs_series_flag_market_month ON price_observation (series_id, price_flag, market_id, obs_month) INCLUDE (price)
+
+==============================================================================
+AFTER index
+==============================================================================
+Merge Join  (cost=0.83..10.66 rows=2 width=100) (actual time=0.271..0.335 rows=11 loops=1)
+  Merge Cond: (price_observation.obs_month = price_observation_1.obs_month)
+  Buffers: shared hit=7 read=4
+  ->  GroupAggregate  (cost=0.42..5.72 rows=30 width=59) (actual time=0.164..0.225 rows=50 loops=1)
+        Group Key: price_observation.obs_month
+        Buffers: shared hit=4 read=3
+        ->  Index Only Scan using idx_obs_series_flag_market_month on price_observation  (cost=0.42..5.12 rows=31 width=24) (actual time=0.150..0.159 rows=51 loops=1)
+              Index Cond: ((series_id = '46'::smallint) AND (price_flag = 'actual'::text) AND (market_id = '497'::smallint))
+              Heap Fetches: 0
+              Buffers: shared hit=4 read=3
+  ->  Materialize  (cost=0.42..4.54 rows=2 width=47) (actual time=0.053..0.092 rows=11 loops=1)
+        Buffers: shared hit=3 read=1
+        ->  GroupAggregate  (cost=0.42..4.51 rows=2 width=59) (actual time=0.049..0.083 rows=11 loops=1)
+              Group Key: price_observation_1.obs_month
+              Buffers: shared hit=3 read=1
+              ->  Index Only Scan using idx_obs_series_flag_market_month on price_observation price_observation_1  (cost=0.42..4.47 rows=2 width=24) (actual time=0.044..0.047 rows=11 loops=1)
+                    Index Cond: ((series_id = '46'::smallint) AND (price_flag = 'actual'::text) AND (market_id = '3070'::smallint) AND (obs_month >= '2025-01-01'::date) AND (obs_month <= '2025-12-01'::date))
+                    Heap Fetches: 0
+                    Buffers: shared hit=3 read=1
+Planning:
+  Buffers: shared hit=32 read=1
+Planning Time: 0.637 ms
+Execution Time: 0.421 ms
+Rows returned: 11
+
+Identical results before and after: yes
+
+Result rows (both runs):
+  2025-01-01  6050.00  6250.00  -200.00
+  2025-02-01  6103.00  6000.00  103.00
+  2025-03-01  6360.00  5750.00  610.00
+  2025-04-01  6360.00  5750.00  610.00
+  2025-05-01  6450.00  5750.00  700.00
+  2025-06-01  6520.00  6000.00  520.00
+  2025-07-01  6600.00  9000.00  -2400.00
+  2025-08-01  5847.00  7500.00  -1653.00
+  2025-09-01  6797.00  7500.00  -703.00
+  2025-10-01  6397.00  5750.00  647.00
+  2025-11-01  6352.00  6423.00  -71.00

@@ -1,0 +1,101 @@
+===== Analyst session: role 1, option 5 (group rule), 0 (exit) =====
+======================================================================
+ Ethiopian Market Price Monitor - CS2030 Database Systems, Fall 2026
+ Section B, Group 6 - data source: World Food Programme (HDX, CC BY 3.0 IGO)
+======================================================================
+  1. Analyst
+  2. Reviewer
+  0. Exit
+Select role [0]: Connected as mpm_analyst to ethiopia_market_prices on 127.0.0.1:5433
+
+Analyst menu - reporting period January 2025 to December 2025 (default)
+
+  1. Price history (Report 1)
+  2. Market comparison (Report 2)
+  3. Changes to review (Report 3)
+  4. Market coverage (Report 4)
+  5. Group rule - Section B, Group 6 (Sorghum (white), Shewa Robit vs Sekota)
+  6. Show the source observations behind a result
+  7. Show review status and decisions
+  0. Exit
+Choose an option [0]: 
+Group rule - CS2030 Section B, Group 6
+  Commodity : Sorghum (white) (100 KG), Retail, ETB
+  Markets   : Shewa Robit and Sekota
+  Period    : 2025-01 to 2025-12, flag: actual
+  Rule      : a month where one market rises by at least 10 % and the other market
+              changes by no more than 2 % in either direction (previous month as base,
+              both prices present and positive in both months)
+
+  Result months:
+  current month  previous month  rising market  prev price  price  change %  other market  other price  change %
+  -------------  --------------  -------------  ----------  -----  --------  ------------  -----------  --------
+  2025-07-01     2025-06-01      Sekota         6000        9000   50        Shewa Robit   6600         1.23    
+  2025-09-01     2025-08-01      Shewa Robit    5847        6797   16.25     Sekota        7500         0       
+  2025-11-01     2025-10-01      Sekota         5750        6423   11.70     Shewa Robit   6352         -0.70   
+
+  Months and markets behind the result (both-market monthly pairs):
+  month       Shewa Robit  Sekota  status         
+  ----------  -----------  ------  ---------------
+  2025-01-01  6050         6250    both present   
+  2025-02-01  6103         6000    both present   
+  2025-03-01  6360         5750    both present   
+  2025-04-01  6360         5750    both present   
+  2025-05-01  6450         5750    both present   
+  2025-06-01  6520         6000    both present   
+  2025-07-01  6600         9000    both present   
+  2025-08-01  5847         7500    both present   
+  2025-09-01  6797         7500    both present   
+  2025-10-01  6397         5750    both present   
+  2025-11-01  6352         6423    both present   
+  2025-12-01  NULL         6000    market1 missing
+
+  1. Price history (Report 1)
+  2. Market comparison (Report 2)
+  3. Changes to review (Report 3)
+  4. Market coverage (Report 4)
+  5. Group rule - Section B, Group 6 (Sorghum (white), Shewa Robit vs Sekota)
+  6. Show the source observations behind a result
+  7. Show review status and decisions
+  0. Exit
+Choose an option [0]: 
+===== Reviewer session: role 2, options 1 (queue), 4 (history), 0 (exit) =====
+======================================================================
+ Ethiopian Market Price Monitor - CS2030 Database Systems, Fall 2026
+ Section B, Group 6 - data source: World Food Programme (HDX, CC BY 3.0 IGO)
+======================================================================
+  1. Analyst
+  2. Reviewer
+  0. Exit
+Select role [0]: Connected as mpm_reviewer to ethiopia_market_prices on 127.0.0.1:5433
+Reviewer name [reviewer]: 
+Reviewer menu - signed in as group6-reviewer
+
+  1. Show the review queue (high priority first, oldest first)
+  2. Open a review case on a source observation
+  3. Resolve a review case
+  4. Show the review history
+  0. Exit
+Choose an option [0]: 
+Open review cases:
+  #  case  obs    market  commodity        month       flag    price  priority  opened by        opened             
+  -  ----  -----  ------  ---------------  ----------  ------  -----  --------  ---------------  -------------------
+  1  2     50657  Gode    Sorghum (white)  2025-05-01  actual  85     high      group6-reviewer  2026-12-23 01:31:33
+
+  1. Show the review queue (high priority first, oldest first)
+  2. Open a review case on a source observation
+  3. Resolve a review case
+  4. Show the review history
+  0. Exit
+Choose an option [0]: 
+Review history (append-only audit table):
+  audit  case  obs    reviewer         decision   resolved             recorded             db user       resolution reason                                                                                                    
+  -----  ----  -----  ---------------  ---------  -------------------  -------------------  ------------  ---------------------------------------------------------------------------------------------------------------------
+  1      1     51968  group6-reviewer  follow_up  2026-12-23 01:31:33  2026-12-23 01:31:33  mpm_reviewer  Source observation is an 'actual' retail ETB price for 100 KG at Sekota. Refer the 50 % rise to WFP for verification.
+
+  1. Show the review queue (high priority first, oldest first)
+  2. Open a review case on a source observation
+  3. Resolve a review case
+  4. Show the review history
+  0. Exit
+Choose an option [0]: 
