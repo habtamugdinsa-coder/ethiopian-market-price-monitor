@@ -27,7 +27,7 @@ months.*
   source prices.
 - Security: three separate PostgreSQL login roles (analyst, reviewer, importer) with tested
   permissions; credentials only in `.env`.
-- Verification: 46 automated pytest tests, EXPLAIN ANALYZE before/after an index, pg_dump /
+- Verification: 47 automated pytest tests, EXPLAIN ANALYZE before/after an index, pg_dump /
   pg_restore verification, transaction concurrency and rollback tests.
 
 ## 2. Technologies used
@@ -103,7 +103,7 @@ months.*
 ## 5. Installation instructions
 
 ```bash
-git clone <your repository URL>
+git clone https://github.com/habtamugdinsa-coder/ethiopian-market-price-monitor.git
 cd "database project"
 python -m pip install -r requirements.txt
 ```
@@ -205,7 +205,7 @@ synthetic fixture data in `tests/fixtures/` with `is_test = true`. They never mo
 database, except: a read-only group-rule check on the real data (skipped when the project database
 is empty) and the backup/restore test (pg_dump of the project database restored into
 `ethiopia_market_prices_restore_test`, dropped afterwards; skipped when the project database is
-empty or `pg_dump`/`pg_restore` are unavailable). Result of the last run: **46 passed** in 48.57 s
+empty or `pg_dump`/`pg_restore` are unavailable). Result of the last run: **47 passed** in 29.77 s
 (see `docs/evidence/pytest_results.txt`).
 
 ## 11. Database roles

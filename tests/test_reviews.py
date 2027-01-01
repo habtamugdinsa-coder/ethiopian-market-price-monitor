@@ -199,6 +199,47 @@ def test_source_observation_never_changed_by_review(seeded):
         seeded.rollback()
 
 
+def test_application_reviewer_connection_persists_cases_and_history(seeded, monkeypatch):
+    """Regression: the application must connect in autocommit mode so review
+    service transactions commit when the app closes."""
+    from app import main as app_main
+
+    from conftest import db_config_for
+
+    reviewer_cfg = db_config_for("reviewer")
+    obs_id = _observation(seeded, "Market Alpha", "2025-08-01")
+    monkeypatch.setattr(app_main.config, "reviewer_config", lambda: reviewer_cfg)
+    conn = app_main._connect("2")
+    try:
+        case, created = review_service.open_case(
+            conn, observation_id=obs_id, reason="Persistence check",
+            priority="high", opened_by="app-reviewer",
+        )
+        assert created is True
+        review_service.resolve_case(
+            conn, case_id=case["case_id"], reviewer="app-reviewer",
+            decision="keep", reason="Checked against source data",
+        )
+    finally:
+        conn.close()
+
+    check = database.connect(reviewer_cfg, autocommit=True)
+    try:
+        stored = database.fetch_one(
+            check, "SELECT status FROM review_case WHERE case_id = %(id)s",
+            {"id": case["case_id"]},
+        )
+        assert stored is not None
+        assert stored["status"] == "resolved"
+        assert database.fetch_one(check, "SELECT count(*) AS n FROM review_resolution")["n"] == 1
+        history = review_service.history(check)
+        assert len(history) == 1
+        assert history[0]["case_id"] == case["case_id"]
+        assert history[0]["decision"] == "keep"
+    finally:
+        check.close()
+
+
 def test_closed_case_allows_new_case_on_same_observation(seeded):
     """Only one OPEN case is allowed; after resolution a new case can be opened."""
     obs_id = _observation(seeded, "Market Beta", "2025-08-01")
