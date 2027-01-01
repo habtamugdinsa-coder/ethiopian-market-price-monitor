@@ -18,7 +18,7 @@ def _connect(role: str):
         "1": (config.analyst_config, "analyst"),
         "2": (config.reviewer_config, "reviewer"),
     }[role][0]()
-    conn = database.connect(cfg)
+    conn = database.connect(cfg, autocommit=True)
     with conn.cursor() as cur:
         cur.execute("SELECT current_user")
         db_user = cur.fetchone()[0]
